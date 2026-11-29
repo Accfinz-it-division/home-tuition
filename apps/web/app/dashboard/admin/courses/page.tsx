@@ -3,8 +3,7 @@ import Link from "next/link";
 import { CourseActions } from "./course-actions";
 import { Plus, BookOpen } from "lucide-react";
 
-// ✅ Force dynamic rendering
-export const dynamic = "force-dynamic";
+
 
 // Helper: Category label mapping
 const categoryLabels: Record<string, string> = {

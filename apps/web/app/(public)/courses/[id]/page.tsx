@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { EnrollButton } from "./enroll-button";
 import { BookOpen, User, Award, CheckCircle, ArrowLeft } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+
 
 export default async function CourseDetailPage({
   params,

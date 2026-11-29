@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { EnrollmentActions } from "./enrollment-actions";
 import { Users, CheckCircle, Clock, XCircle } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+
 
 export default async function AdminEnrollmentsPage() {
   const enrollments = await prisma.enrollment.findMany({

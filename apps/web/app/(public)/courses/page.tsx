@@ -2,7 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { BookOpen, GraduationCap, School, Globe, Shield, Zap, Search } from "lucide-react";
 
-export const dynamic = "force-dynamic";
+
 
 // Category definitions
 const categories = [
