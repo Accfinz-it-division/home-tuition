@@ -25,20 +25,20 @@ export default function RegisterPage() {
     setLoading(true);
     const fd = new FormData(e.currentTarget);
 
-    const body: any = {
-      name: fd.get("name"),
-      email: fd.get("email"),
-      phone: fd.get("phone"),
-      nic: fd.get("nic"),
-      dob: fd.get("dob"),
-      password: fd.get("password"),
-      role,
-    };
-    // Add student-specific fields
-    if (role === "STUDENT") {
-      body.grade = fd.get("grade");
-      if (isMinor) body.parentNic = fd.get("parentNic");
-    }
+const body: any = {
+  name: fd.get("name") || "",
+  email: fd.get("email") || "",
+  phone: fd.get("phone") || "",
+  nic: fd.get("nic") || "",
+  dob: fd.get("dob") || "",
+  password: fd.get("password") || "",
+  role,
+};
+
+if (role === "STUDENT") {
+  body.grade = fd.get("grade") || "";
+  if (isMinor) body.parentNic = fd.get("parentNic") || "";
+}
 
     // Call register API
     const res = await fetch("/api/auth/register", {
