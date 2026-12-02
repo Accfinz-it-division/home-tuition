@@ -36,25 +36,22 @@ enum AttendanceStatus {
   LATE
 }
 
-// ✅ NEW: Course Categories
 enum CourseCategory {
-  PRIMARY      // Grade 1-5
-  SECONDARY    // Grade 6-9
-  OL           // Grade 10-11
-  AL           // Grade 12-13
-  LANGUAGE     // Language courses (Spoken English, etc.)
-  GOV_EXAM     // Government exams (Grama Sevaka, etc.)
-  SKILL        // Skill courses (IT, Design, etc.)
+  PRIMARY
+  SECONDARY
+  OL
+  AL
+  LANGUAGE
+  GOV_EXAM
+  SKILL
 }
 
-// ✅ NEW: Medium of Instruction
 enum Medium {
   SINHALA
   TAMIL
   ENGLISH
 }
 
-// ✅ NEW: Enrollment Status
 enum EnrollmentStatus {
   PENDING
   APPROVED
@@ -120,7 +117,7 @@ model Course {
   id           String         @id @default(cuid())
   title        String
   category     CourseCategory
-  subject      String?        // e.g., "Mathematics", "Science"
+  subject      String?
   grade        Int?
   medium       Medium?
   description  String?
@@ -136,14 +133,22 @@ model Course {
   createdAt    DateTime       @default(now())
 }
 
+// ✅ Updated Enrollment Model with public request fields
 model Enrollment {
   id        String           @id @default(cuid())
-  studentId String
-  student   Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentId String?
+  student   Student?         @relation(fields: [studentId], references: [id])
   courseId  String
   course    Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
   status    EnrollmentStatus @default(PENDING)
-  createdAt DateTime         @default(now())
+
+  // Public enrollment request fields
+  name      String
+  email     String
+  phone     String
+  grade     String?
+
+  createdAt DateTime @default(now())
   @@unique([studentId, courseId])
 }
 

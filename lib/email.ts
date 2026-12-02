@@ -32,29 +32,44 @@ async function sendEmail(to: string, subject: string, html: string) {
   }
 }
 
-// 1. WELCOME EMAIL
-export async function sendWelcomeEmail(to: string, name: string, role: string) {
-  const subject = `Welcome to Home Tuition, ${name}! 🎉`;
+// 1. WELCOME EMAIL (for approved enrollment with login details)
+export async function sendEnrollmentApprovedEmail(
+  to: string,
+  name: string,
+  password: string,
+  role: string = "STUDENT"
+) {
+  const subject = `Welcome to Home Tuition, ${name}! Your Account is Ready 🎉`;
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
       <div style="background: #0A1F37; padding: 30px; border-radius: 12px 12px 0 0; text-align: center;">
         <h1 style="color: white; margin: 0; font-size: 24px;">Home Tuition</h1>
+        <p style="color: #14B8A6; margin: 5px 0 0; font-size: 12px; letter-spacing: 2px; font-weight: bold;">${role.toUpperCase()} PORTAL</p>
       </div>
-      <div style="background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-radius: 0 0 12px 12px;">
-        <h2 style="color: #0A1F37;">Welcome, ${name}!</h2>
-        <p style="color: #4b5563;">Your account has been created successfully.</p>
-        <p style="color: #4b5563;">Role: <strong>${role}</strong></p>
-        <a href="${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/login" 
-           style="display: inline-block; background: #14B8A6; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">
-          Log In →
+      <div style="background: #fff; padding: 30px; border: 1px solid #e5e7eb; border-top: none; border-radius: 0 0 12px 12px;">
+        <h2 style="color: #0A1F37; margin-top: 0;">Welcome, ${name}!</h2>
+        <p style="color: #4b5563; line-height: 1.6;">
+          Your enrollment has been approved! You can now log in to your dashboard.
+        </p>
+        <div style="background: #F8FAFC; border-left: 4px solid #14B8A6; padding: 15px; margin: 20px 0;">
+          <p style="margin: 0; color: #0A1F37; font-weight: bold; font-size: 14px;">Your Login Credentials:</p>
+          <p style="margin: 8px 0 0; color: #0A1F37;"><strong>Email:</strong> ${to}</p>
+          <p style="margin: 4px 0 0; color: #0A1F37;"><strong>Password:</strong> ${password}</p>
+        </div>
+        <a href="${process.env.NEXT_PUBLIC_APP_URL}/login" 
+           style="display: inline-block; background: #14B8A6; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 10px;">
+          Log In Now →
         </a>
+        <p style="color: #9ca3af; font-size: 12px; margin-top: 30px; text-align: center;">
+          © ${new Date().getFullYear()} Home Tuition
+        </p>
       </div>
     </div>
   `;
   return sendEmail(to, subject, html);
 }
 
-// 2. PAYMENT CONFIRMATION EMAIL
+// 2. PAYMENT CONFIRMATION
 export async function sendPaymentEmail(
   to: string,
   name: string,
@@ -82,7 +97,7 @@ export async function sendPaymentEmail(
   return sendEmail(to, subject, html);
 }
 
-// 3. ABSENCE ALERT EMAIL
+// 3. ABSENCE ALERT (to Parent)
 export async function sendAbsenceEmail(
   to: string,
   parentName: string,
@@ -109,7 +124,7 @@ export async function sendAbsenceEmail(
   return sendEmail(to, subject, html);
 }
 
-// 4. TEACHER VERIFIED EMAIL
+// 4. TEACHER VERIFIED
 export async function sendTeacherVerifiedEmail(to: string, name: string) {
   const subject = `Your Teacher Account is Verified! 🎉`;
   const html = `

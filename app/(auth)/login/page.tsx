@@ -155,11 +155,11 @@ export default function LoginPage() {
         )}
 
         <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-300">
-          Don't have an account?{" "}
-          <Link href="/register" className="text-teal font-semibold">
-            Register
-          </Link>
-        </p>
+  Want to enroll in a course?{" "}
+  <Link href="/courses" className="text-teal font-semibold">
+    Browse Courses
+  </Link>
+</p>
       </div>
     </main>
   );

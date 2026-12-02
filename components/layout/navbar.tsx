@@ -22,6 +22,7 @@ export function Navbar() {
     <nav className="sticky top-0 z-40 bg-white/90 dark:bg-navy-900/90 backdrop-blur border-b border-gray-200 dark:border-navy-700">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
+          {/* Logo */}
           <Link href="/" className="flex items-center gap-2">
             <GraduationCap className="text-teal" size={28} />
             <span className="text-xl font-bold text-navy dark:text-white">
@@ -29,6 +30,7 @@ export function Navbar() {
             </span>
           </Link>
 
+          {/* Desktop navigation */}
           <div className="hidden md:flex items-center gap-6">
             {links.map((l) => (
               <Link
@@ -41,6 +43,7 @@ export function Navbar() {
             ))}
           </div>
 
+          {/* Desktop actions */}
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle />
             <Link href="/login">
@@ -48,13 +51,14 @@ export function Navbar() {
                 Login
               </Button>
             </Link>
-            <Link href="/register">
+            <Link href="/courses">
               <Button variant="primary" className="text-sm py-2 px-4">
-                Register
+                Enroll Now
               </Button>
             </Link>
           </div>
 
+          {/* Mobile menu button */}
           <button
             onClick={() => setOpen(!open)}
             className="md:hidden p-2 text-navy dark:text-white"
@@ -63,6 +67,7 @@ export function Navbar() {
           </button>
         </div>
 
+        {/* Mobile menu dropdown */}
         {open && (
           <div className="md:hidden py-4 border-t border-gray-200 dark:border-navy-700">
             <div className="flex flex-col gap-3">
@@ -78,14 +83,14 @@ export function Navbar() {
               ))}
               <div className="flex items-center gap-3 pt-3 border-t border-gray-200 dark:border-navy-700">
                 <ThemeToggle />
-                <Link href="/login" className="flex-1">
+                <Link href="/login" className="flex-1" onClick={() => setOpen(false)}>
                   <Button variant="outline" className="w-full text-sm py-2">
                     Login
                   </Button>
                 </Link>
-                <Link href="/register" className="flex-1">
+                <Link href="/courses" className="flex-1" onClick={() => setOpen(false)}>
                   <Button variant="primary" className="w-full text-sm py-2">
-                    Register
+                    Enroll Now
                   </Button>
                 </Link>
               </div>

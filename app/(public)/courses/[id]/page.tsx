@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { EnrollButton } from "./enroll-button";
+import { EnrollForm } from "./enroll-form";
 import { BookOpen, User, Award, CheckCircle, ArrowLeft } from "lucide-react";
 
-
+export const dynamic = "force-dynamic";
 
 export default async function CourseDetailPage({
   params,
@@ -58,7 +58,10 @@ export default async function CourseDetailPage({
                   "Recorded classes if you miss",
                   "Full LMS access (notes, papers, quizzes)",
                 ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-2 text-gray-700 dark:text-gray-300">
+                  <li
+                    key={i}
+                    className="flex items-start gap-2 text-gray-700 dark:text-gray-300"
+                  >
                     <CheckCircle size={18} className="text-teal mt-0.5 flex-shrink-0" />
                     <span>{item}</span>
                   </li>
@@ -75,38 +78,49 @@ export default async function CourseDetailPage({
                   {course.teacher.user.name.charAt(0)}
                 </div>
                 <div>
-                  <p className="font-bold text-navy dark:text-white">{course.teacher.user.name}</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">{course.teacher.qualifications}</p>
+                  <p className="font-bold text-navy dark:text-white">
+                    {course.teacher.user.name}
+                  </p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {course.teacher.qualifications}
+                  </p>
                   <p className="text-xs text-teal flex items-center gap-1 mt-1">
                     <Award size={12} /> Admin Verified
                   </p>
                 </div>
               </div>
-              {course.teacher.bio && (
-                <p className="text-sm text-gray-600 dark:text-gray-300 mt-4">{course.teacher.bio}</p>
-              )}
             </div>
           </div>
 
           <div className="md:col-span-1">
             <div className="rounded-2xl border-2 border-teal p-6 bg-white dark:bg-navy-800 sticky top-24">
-              <h3 className="text-xl font-bold text-navy dark:text-white mb-4">Course Fees</h3>
+              <h3 className="text-xl font-bold text-navy dark:text-white mb-4">
+                Course Fees
+              </h3>
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">First Class</span>
-                  <span className="text-2xl font-bold text-teal">Rs. {course.firstFee.toString()}</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                    First Class
+                  </span>
+                  <span className="text-2xl font-bold text-teal">
+                    Rs. {course.firstFee.toString()}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center pt-3 border-t border-gray-200 dark:border-navy-700">
-                  <span className="text-sm text-gray-600 dark:text-gray-400">Regular Fee</span>
-                  <span className="text-lg font-bold text-navy dark:text-white">Rs. {course.regularFee.toString()}</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">
+                    Regular Fee
+                  </span>
+                  <span className="text-lg font-bold text-navy dark:text-white">
+                    Rs. {course.regularFee.toString()}
+                  </span>
                 </div>
               </div>
 
-              {/* ✅ Enroll Button (Client Component) */}
-              <EnrollButton courseId={course.id} courseTitle={course.title} />
+              {/* ✅ Enroll Form (Client Component) */}
+              <EnrollForm courseId={course.id} courseTitle={course.title} />
 
               <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-3">
-                Pay once. Get full LMS access + recorded classes.
+                Admin will send login details after approval.
               </p>
             </div>
           </div>

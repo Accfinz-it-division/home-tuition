@@ -65,43 +65,46 @@ export default async function AdminEnrollmentsPage() {
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-navy-700">
               {enrollments.map((e) => (
-                <tr key={e.id} className="hover:bg-gray-50 dark:hover:bg-navy-700/30 transition-colors">
-                  <td className="px-5 py-3">
-                    <p className="font-semibold text-sm text-[#0A1F37] dark:text-white">
-                      {e.student.user.name}
-                    </p>
-                    <p className="text-xs text-gray-500">{e.student.user.email}</p>
-                  </td>
-                  <td className="px-5 py-3">
-                    <p className="font-semibold text-sm text-[#0A1F37] dark:text-white truncate">
-                      {e.course.title}
-                    </p>
-                    <p className="text-xs text-gray-500">By {e.course.teacher.user.name}</p>
-                  </td>
-                  <td className="px-5 py-3 text-sm text-gray-500">
-                    {new Date(e.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-5 py-3">
-                    {e.status === "PENDING" && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-[#F59E0B]/10 text-[#D97706] px-2 py-1 rounded">
-                        <Clock size={12} /> Pending
-                      </span>
-                    )}
-                    {e.status === "APPROVED" && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-teal/10 text-teal px-2 py-1 rounded">
-                        <CheckCircle size={12} /> Approved
-                      </span>
-                    )}
-                    {e.status === "REJECTED" && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-red-100 text-red-600 px-2 py-1 rounded">
-                        <XCircle size={12} /> Rejected
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-5 py-3 text-right">
-                    <EnrollmentActions enrollmentId={e.id} status={e.status} />
-                  </td>
-                </tr>
+                // In the table body row:
+<tr key={e.id} className="hover:bg-gray-50 dark:hover:bg-navy-700/30 transition-colors">
+  <td className="px-5 py-3">
+    <p className="font-semibold text-sm text-[#0A1F37] dark:text-white">
+      {e.name}
+    </p>
+    <p className="text-xs text-gray-500">{e.email}</p>
+  </td>
+  <td className="px-5 py-3">
+    <p className="font-semibold text-sm text-[#0A1F37] dark:text-white truncate">
+      {e.course.title}
+    </p>
+  </td>
+  <td className="px-5 py-3 text-sm text-gray-600 dark:text-gray-300">
+    {e.phone}
+  </td>
+  <td className="px-5 py-3 text-sm text-gray-600 dark:text-gray-300">
+    {e.grade ? `Grade ${e.grade}` : "—"}
+  </td>
+  <td className="px-5 py-3">
+    {e.status === "PENDING" && (
+      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-[#F59E0B]/10 text-[#D97706] px-2 py-1 rounded">
+        <Clock size={12} /> Pending
+      </span>
+    )}
+    {e.status === "APPROVED" && (
+      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-teal/10 text-teal px-2 py-1 rounded">
+        <CheckCircle size={12} /> Approved
+      </span>
+    )}
+    {e.status === "REJECTED" && (
+      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-red-100 text-red-600 px-2 py-1 rounded">
+        <XCircle size={12} /> Rejected
+      </span>
+    )}
+  </td>
+  <td className="px-5 py-3 text-right">
+    <EnrollmentActions enrollmentId={e.id} status={e.status} />
+  </td>
+</tr>
               ))}
             </tbody>
           </table>
