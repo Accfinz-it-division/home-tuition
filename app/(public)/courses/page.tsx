@@ -45,13 +45,14 @@ export default async function CoursesPage({
 
   // Fetch courses for selected category
   const courses = await prisma.course.findMany({
-    where: {
-      category: selectedCategory,
-      ...(selectedMedium && { medium: selectedMedium as any }),
-    },
-    include: { teacher: { include: { user: true } } },
-    orderBy: [{ subject: "asc" }, { grade: "asc" }],
-  });
+  where: {
+    // ✅ Only filter if category is a valid enum
+    ...(selectedCategory !== "ALL" && { category: selectedCategory as any }),
+    ...(selectedMedium && { medium: selectedMedium as any }),
+  },
+  include: { teacher: { include: { user: true } } },
+  orderBy: [{ subject: "asc" }, { grade: "asc" }],
+});
 
   // Group by Subject (Optional: if you want to show by subject)
   const groupedBySubject: Record<string, typeof courses> = {};
