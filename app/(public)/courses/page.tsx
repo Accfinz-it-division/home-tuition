@@ -40,14 +40,14 @@ export default async function CoursesPage({
   searchParams: Promise<{ category?: string; medium?: string }>;
 }) {
   const { category, medium } = await searchParams;
-  const selectedCategory = (category?.toUpperCase() || "PRIMARY") as any;
+ const categoryParam = category?.toUpperCase() || "PRIMARY";
+const selectedCategory = categoryParam === "ALL" ? "" : categoryParam;
   const selectedMedium = medium?.toUpperCase() || "";
 
   // Fetch courses for selected category
-  const courses = await prisma.course.findMany({
+ const courses = await prisma.course.findMany({
   where: {
-    // ✅ Only filter if category is a valid enum
-    ...(selectedCategory !== "ALL" && { category: selectedCategory as any }),
+    ...(selectedCategory && { category: selectedCategory as any }),
     ...(selectedMedium && { medium: selectedMedium as any }),
   },
   include: { teacher: { include: { user: true } } },

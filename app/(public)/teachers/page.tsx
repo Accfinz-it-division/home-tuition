@@ -95,12 +95,9 @@ export default async function TeachersPage() {
                           {teacher.courses.length} Course{teacher.courses.length !== 1 ? "s" : ""}
                         </span>
                       </div>
-                      <Link
-                        href={`/courses?category=ALL`}
-                        className="text-xs font-semibold text-teal hover:underline"
-                      >
-                        View Courses →
-                      </Link>
+                      <Link href="/courses" className="...">
+  View Courses →
+</Link>
                     </div>
                   </div>
                 </div>
