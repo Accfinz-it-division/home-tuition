@@ -4,8 +4,7 @@ import { redirect } from "next/navigation";
 import { verifyToken, COOKIE_NAME } from "@/lib/auth";
 import { Users, Mail, Phone, BookOpen } from "lucide-react";
 
-
-
+export const dynamic = "force-dynamic";
 
 export default async function TeacherStudentsPage() {
   const cookieStore = await cookies();
@@ -19,12 +18,9 @@ export default async function TeacherStudentsPage() {
       courses: {
         include: {
           enrollments: {
+            where: { studentId: { not: null }, status: "APPROVED" },
             include: {
-              student: {
-                include: {
-                  user: true,
-                },
-              },
+              student: { include: { user: true } },
             },
           },
         },
@@ -48,6 +44,7 @@ export default async function TeacherStudentsPage() {
 
   teacher.courses.forEach((course) => {
     course.enrollments.forEach((enrollment) => {
+      if (!enrollment.student) return;
       const studentId = enrollment.student.id;
       if (!allStudentsMap.has(studentId)) {
         allStudentsMap.set(studentId, {
@@ -63,7 +60,6 @@ export default async function TeacherStudentsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-[#0A1F37] dark:text-white mb-0.5">
           Students
@@ -73,7 +69,6 @@ export default async function TeacherStudentsPage() {
         </p>
       </div>
 
-      {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-[#0E2846] p-4 rounded-xl border border-gray-200 dark:border-navy-700">
           <div className="flex items-center justify-between mb-1">
@@ -93,7 +88,6 @@ export default async function TeacherStudentsPage() {
         </div>
       </div>
 
-      {/* Students Table */}
       <div className="bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 overflow-hidden">
         <table className="w-full text-left">
           <thead className="bg-[#F8FAFC] dark:bg-[#0A1F37] border-b border-gray-200 dark:border-navy-700">

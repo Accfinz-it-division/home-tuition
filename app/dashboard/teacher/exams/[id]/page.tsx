@@ -6,6 +6,7 @@ import { MarksForm } from "./marks-form";
 import Link from "next/link";
 import { ArrowLeft, FileText, Calendar } from "lucide-react";
 
+export const dynamic = "force-dynamic";
 
 export default async function EnterMarksPage({
   params,
@@ -24,6 +25,7 @@ export default async function EnterMarksPage({
       course: {
         include: {
           enrollments: {
+            where: { studentId: { not: null }, status: "APPROVED" },
             include: { student: { include: { user: true } } },
           },
         },
@@ -34,11 +36,13 @@ export default async function EnterMarksPage({
 
   if (!exam) notFound();
 
-  const students = exam.course.enrollments.map((e) => ({
-    id: e.student.id,
-    name: e.student.user.name,
-    email: e.student.user.email,
-  }));
+  const students = exam.course.enrollments
+    .filter((e) => e.student)
+    .map((e) => ({
+      id: e.student!.id,
+      name: e.student!.user.name,
+      email: e.student!.user.email,
+    }));
 
   const existingMarks = exam.marks.reduce<Record<string, number>>((acc, m) => {
     acc[m.studentId] = m.score;

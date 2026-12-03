@@ -1,4 +1,3 @@
-import { FileText } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -11,10 +10,10 @@ import {
   CreditCard,
   ArrowRight,
   CalendarCheck,
+  FileText,
 } from "lucide-react";
 
-
-
+export const dynamic = "force-dynamic";
 
 export default async function TeacherOverview() {
   const cookieStore = await cookies();
@@ -27,7 +26,10 @@ export default async function TeacherOverview() {
     include: {
       courses: {
         include: {
-          enrollments: { include: { student: { include: { user: true } } } },
+          enrollments: {
+            where: { studentId: { not: null }, status: "APPROVED" },
+            include: { student: { include: { user: true } } },
+          },
           zoomMeetings: { orderBy: { startTime: "desc" }, take: 5 },
         },
       },
@@ -42,10 +44,12 @@ export default async function TeacherOverview() {
     );
   }
 
-  // Get all student IDs from all courses
+  // Get all student IDs
   const studentIds = new Set<string>();
   teacher.courses.forEach((c) =>
-    c.enrollments.forEach((e) => studentIds.add(e.studentId))
+    c.enrollments.forEach((e) => {
+      if (e.student) studentIds.add(e.student.id);
+    })
   );
 
   // Payments for teacher's courses
@@ -56,7 +60,7 @@ export default async function TeacherOverview() {
     },
   });
 
-  const totalRevenue = payments.reduce((sum, p) => sum + Number(p.amount), 0);
+  const totalRevenue = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
 
   // Upcoming classes
   const now = new Date();
@@ -80,7 +84,6 @@ export default async function TeacherOverview() {
         </p>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-white dark:bg-[#0E2846] p-4 rounded-xl border border-gray-200 dark:border-navy-700">
           <div className="flex items-center justify-between mb-1">
@@ -120,7 +123,6 @@ export default async function TeacherOverview() {
         </div>
       </div>
 
-      {/* Courses + Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 p-6">
           <div className="flex items-center justify-between mb-4">
@@ -204,7 +206,6 @@ export default async function TeacherOverview() {
         </div>
       </div>
 
-      {/* Upcoming Classes */}
       <div className="bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-base font-bold text-[#0A1F37] dark:text-white flex items-center gap-2">

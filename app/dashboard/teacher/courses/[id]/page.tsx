@@ -9,12 +9,10 @@ import {
   Video,
   CalendarCheck,
   FileText,
-  BookOpen,
   User,
 } from "lucide-react";
 
-
-
+export const dynamic = "force-dynamic";
 
 export default async function TeacherCourseDetailPage({
   params,
@@ -36,6 +34,7 @@ export default async function TeacherCourseDetailPage({
     where: { id },
     include: {
       enrollments: {
+        where: { studentId: { not: null }, status: "APPROVED" },
         include: { student: { include: { user: true } } },
       },
       zoomMeetings: { orderBy: { startTime: "desc" }, take: 5 },
@@ -47,7 +46,6 @@ export default async function TeacherCourseDetailPage({
 
   return (
     <div className="space-y-4">
-      {/* Back + Header */}
       <div>
         <Link
           href="/dashboard/teacher/courses"
@@ -74,7 +72,6 @@ export default async function TeacherCourseDetailPage({
         </div>
       </div>
 
-      {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-[#0E2846] p-4 rounded-xl border border-gray-200 dark:border-navy-700">
           <div className="flex items-center justify-between mb-1">
@@ -101,10 +98,7 @@ export default async function TeacherCourseDetailPage({
         </div>
       </div>
 
-      {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        
-        {/* Description + Students */}
         <div className="lg:col-span-2 space-y-4">
           <div className="bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 p-6">
             <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
@@ -123,30 +117,31 @@ export default async function TeacherCourseDetailPage({
               <p className="text-sm text-gray-400 py-4 text-center">No students enrolled yet.</p>
             ) : (
               <div className="space-y-2">
-                {course.enrollments.map((e) => (
-                  <div
-                    key={e.id}
-                    className="flex items-center gap-3 p-2 rounded-lg border border-gray-100 dark:border-navy-700"
-                  >
-                    <div className="w-9 h-9 bg-gradient-to-br from-[#0A1F37] to-[#12345B] rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
-                      {e.student.user.name.charAt(0)}
+                {course.enrollments.map((e) => {
+                  if (!e.student) return null;
+                  return (
+                    <div
+                      key={e.id}
+                      className="flex items-center gap-3 p-2 rounded-lg border border-gray-100 dark:border-navy-700"
+                    >
+                      <div className="w-9 h-9 bg-gradient-to-br from-[#0A1F37] to-[#12345B] rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                        {e.student.user.name.charAt(0)}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm text-[#0A1F37] dark:text-white truncate">
+                          {e.student.user.name}
+                        </p>
+                        <p className="text-xs text-gray-500 truncate">{e.student.user.email}</p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-sm text-[#0A1F37] dark:text-white truncate">
-                        {e.student.user.name}
-                      </p>
-                      <p className="text-xs text-gray-500 truncate">{e.student.user.email}</p>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
         </div>
 
-        {/* Sidebar */}
         <div className="space-y-4">
-          {/* Quick Actions */}
           <div className="bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 p-6">
             <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
               Quick Actions
@@ -173,7 +168,6 @@ export default async function TeacherCourseDetailPage({
             </div>
           </div>
 
-          {/* Fee */}
           <div className="bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 p-6">
             <h2 className="text-sm font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">
               Course Fee

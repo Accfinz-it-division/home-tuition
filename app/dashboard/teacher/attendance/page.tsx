@@ -5,6 +5,7 @@ import { verifyToken, COOKIE_NAME } from "@/lib/auth";
 import { AttendanceForm } from "./attendance-form";
 import { CalendarCheck, Users } from "lucide-react";
 
+export const dynamic = "force-dynamic";
 
 export default async function TeacherAttendancePage() {
   const cookieStore = await cookies();
@@ -18,6 +19,7 @@ export default async function TeacherAttendancePage() {
       courses: {
         include: {
           enrollments: {
+            where: { studentId: { not: null }, status: "APPROVED" },
             include: { student: { include: { user: true } } },
           },
         },
@@ -37,16 +39,17 @@ export default async function TeacherAttendancePage() {
   const courseOptions = teacher.courses.map((course) => ({
     id: course.id,
     title: course.title,
-    students: course.enrollments.map((e) => ({
-      id: e.student.id,
-      name: e.student.user.name,
-      email: e.student.user.email,
-    })),
+    students: course.enrollments
+      .filter((e) => e.student) // Filter out null students
+      .map((e) => ({
+        id: e.student!.id,
+        name: e.student!.user.name,
+        email: e.student!.user.email,
+      })),
   }));
 
   return (
     <div className="space-y-4">
-      {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-[#0A1F37] dark:text-white mb-0.5">
           Mark Attendance
@@ -56,7 +59,6 @@ export default async function TeacherAttendancePage() {
         </p>
       </div>
 
-      {/* Stats Row */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-white dark:bg-[#0E2846] p-4 rounded-xl border border-gray-200 dark:border-navy-700">
           <div className="flex items-center justify-between mb-1">
@@ -76,7 +78,6 @@ export default async function TeacherAttendancePage() {
         </div>
       </div>
 
-      {/* Attendance Form */}
       {courseOptions.length === 0 ? (
         <div className="bg-white dark:bg-[#0E2846] rounded-xl border border-gray-200 dark:border-navy-700 p-12 text-center">
           <CalendarCheck size={56} className="mx-auto text-gray-300 mb-4" />
