@@ -17,13 +17,18 @@ export function EnrollForm({
   const [submittedEmail, setSubmittedEmail] = useState("");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setLoading(true);
-    setErrorMsg("");
+  e.preventDefault();
+  setLoading(true);
+  setErrorMsg("");
 
-    const fd = new FormData(e.currentTarget);
-    const email = fd.get("email") as string;
+  const fd = new FormData(e.currentTarget);
+  const email = fd.get("email") as string;
 
+  // ✅ Timeout: 15 seconds
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+  try {
     const res = await fetch("/api/public/enroll", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -34,8 +39,10 @@ export function EnrollForm({
         phone: fd.get("phone"),
         grade: fd.get("grade"),
       }),
+      signal: controller.signal,
     });
 
+    clearTimeout(timeoutId);
     const data = await res.json();
     setLoading(false);
 
@@ -47,7 +54,17 @@ export function EnrollForm({
 
     setSubmittedEmail(email);
     setStatus("pending");
+  } catch (err: any) {
+    clearTimeout(timeoutId);
+    setLoading(false);
+    if (err.name === "AbortError") {
+      setErrorMsg("Request timed out. Please try again.");
+    } else {
+      setErrorMsg("Something went wrong. Please try again.");
+    }
+    setStatus("error");
   }
+}
 
   if (status === "pending") {
     return (
