@@ -1,12 +1,10 @@
 import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "./prisma";
-import { randomUUID } from "crypto";
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET!);
 
 export type JWTPayload = { id: string; role: string; email: string; sessionId?: string };
 
-// Generate JWT
 export async function signToken(payload: JWTPayload) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
@@ -15,7 +13,6 @@ export async function signToken(payload: JWTPayload) {
     .sign(secret);
 }
 
-// Verify JWT
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
   try {
     const { payload } = await jwtVerify(token, secret);
@@ -25,9 +22,9 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
   }
 }
 
-// Create Session
+// ✅ Generate a unique session token without crypto.randomUUID
 export async function createSession(userId: string): Promise<string> {
-  const token = `${Date.now()}-${randomUUID()}`;
+  const token = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
   await prisma.session.create({
@@ -37,7 +34,6 @@ export async function createSession(userId: string): Promise<string> {
   return token;
 }
 
-// Validate Session
 export async function validateSession(token: string) {
   const session = await prisma.session.findUnique({
     where: { token },
@@ -48,7 +44,6 @@ export async function validateSession(token: string) {
   return session;
 }
 
-// Delete Session
 export async function deleteSession(token: string) {
   await prisma.session.deleteMany({ where: { token } });
 }
