@@ -23,6 +23,7 @@ export async function verifyToken(token: string): Promise<JWTPayload | null> {
 }
 
 export async function createSession(userId: string): Promise<string> {
+  // ✅ Generate a random token
   const token = crypto.randomUUID() + "-" + Date.now().toString(36);
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 

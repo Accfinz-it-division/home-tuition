@@ -3,7 +3,6 @@ import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validators";
 import { signToken, COOKIE_NAME } from "@/lib/auth";
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
 
 export async function POST(req: Request) {
   try {
