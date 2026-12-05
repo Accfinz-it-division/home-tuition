@@ -26,10 +26,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
-    // ✅ Directly create session here (no helper)
+    // ✅ Generate a unique session token (Date.now + random)
     const sessionToken = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
+    // ✅ Create session (single DB call)
     await prisma.session.create({
       data: {
         userId: user.id,
