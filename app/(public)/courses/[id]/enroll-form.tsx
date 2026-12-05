@@ -16,7 +16,7 @@ export function EnrollForm({
   const [showForm, setShowForm] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
   e.preventDefault();
   setLoading(true);
   setErrorMsg("");
@@ -24,25 +24,24 @@ export function EnrollForm({
   const fd = new FormData(e.currentTarget);
   const email = fd.get("email") as string;
 
-  // ✅ Timeout: 15 seconds
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  // ✅ Safely get values, default to empty string
+  const payload = {
+    courseId: courseId || "",
+    name: (fd.get("name") as string) || "",
+    email: email || "",
+    phone: (fd.get("phone") as string) || "",
+    grade: (fd.get("grade") as string) || "",
+  };
+
+  console.log("📤 Sending enrollment:", payload); // ✅ Debug log
 
   try {
     const res = await fetch("/api/public/enroll", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        courseId,
-        name: fd.get("name"),
-        email,
-        phone: fd.get("phone"),
-        grade: fd.get("grade"),
-      }),
-      signal: controller.signal,
+      body: JSON.stringify(payload),
     });
 
-    clearTimeout(timeoutId);
     const data = await res.json();
     setLoading(false);
 
@@ -55,13 +54,8 @@ export function EnrollForm({
     setSubmittedEmail(email);
     setStatus("pending");
   } catch (err: any) {
-    clearTimeout(timeoutId);
     setLoading(false);
-    if (err.name === "AbortError") {
-      setErrorMsg("Request timed out. Please try again.");
-    } else {
-      setErrorMsg("Something went wrong. Please try again.");
-    }
+    setErrorMsg("Network error. Please try again.");
     setStatus("error");
   }
 }
@@ -78,6 +72,11 @@ export function EnrollForm({
       </div>
     );
   }
+  if (!courseId) {
+  setErrorMsg("Course ID is missing. Please refresh the page.");
+  setLoading(false);
+  return;
+}
 
   if (!showForm) {
     return (
