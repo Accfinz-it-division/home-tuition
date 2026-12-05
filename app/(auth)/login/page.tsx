@@ -8,11 +8,11 @@ import { Shield, GraduationCap, Users, UserCheck, Loader2 } from "lucide-react";
 type Role = "ADMIN" | "TEACHER" | "STUDENT" | "PARENT";
 
 const roles = [
-  { key: "ADMIN", label: "Admin", icon: Shield, color: "from-navy to-navy-700" },
-  { key: "TEACHER", label: "Teacher", icon: GraduationCap, color: "from-gold to-gold-600" },
-  { key: "STUDENT", label: "Student", icon: Users, color: "from-teal to-teal-600" },
-  { key: "PARENT", label: "Parent", icon: UserCheck, color: "from-purple-500 to-purple-600" },
-] as const;
+  { key: "ADMIN" as Role, label: "Admin", icon: Shield, color: "from-navy to-navy-700" },
+  { key: "TEACHER" as Role, label: "Teacher", icon: GraduationCap, color: "from-gold to-gold-600" },
+  { key: "STUDENT" as Role, label: "Student", icon: Users, color: "from-teal to-teal-600" },
+  { key: "PARENT" as Role, label: "Parent", icon: UserCheck, color: "from-purple-500 to-purple-600" },
+];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -26,34 +26,42 @@ export default function LoginPage() {
     setLoading(true);
 
     const fd = new FormData(e.currentTarget);
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: fd.get("email"),
-        password: fd.get("password"),
-      }),
-    });
-    const data = await res.json();
-    setLoading(false);
+    const email = fd.get("email") as string;
+    const password = fd.get("password") as string;
 
-    if (!res.ok) return setError(data.error || "Login failed");
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+      setLoading(false);
 
-    // Verify role matches
-    if (selectedRole && data.role !== selectedRole) {
-      setError(`This account is not a ${selectedRole.toLowerCase()}. Please select the correct role.`);
-      return;
+      if (!res.ok) {
+        setError(data.error || "Login failed");
+        return;
+      }
+
+      // Verify role matches
+      if (selectedRole && data.role !== selectedRole) {
+        setError(`This account is not a ${selectedRole.toLowerCase()}. Please select the correct role.`);
+        return;
+      }
+
+      // Redirect based on role
+      const map: Record<string, string> = {
+        ADMIN: "/dashboard/admin",
+        TEACHER: "/dashboard/teacher",
+        STUDENT: "/dashboard/student",
+        PARENT: "/dashboard/parent",
+      };
+      router.push(map[data.role]);
+      router.refresh();
+    } catch (err: any) {
+      setLoading(false);
+      setError("Network error. Please try again.");
     }
-
-    // Redirect based on role
-    const map: Record<string, string> = {
-      ADMIN: "/dashboard/admin",
-      TEACHER: "/dashboard/teacher",
-      STUDENT: "/dashboard/student",
-      PARENT: "/dashboard/parent",
-    };
-    router.push(map[data.role]);
-    router.refresh();
   }
 
   return (
@@ -89,7 +97,6 @@ export default function LoginPage() {
           </div>
         ) : (
           <>
-            {/* Back button */}
             <button
               onClick={() => {
                 setSelectedRole(null);
@@ -100,7 +107,6 @@ export default function LoginPage() {
               ← Choose different role
             </button>
 
-            {/* Selected role indicator */}
             <div className="bg-teal/10 border border-teal/30 rounded-lg p-3 mb-4 flex items-center gap-2">
               {(() => {
                 const role = roles.find((r) => r.key === selectedRole)!;
@@ -155,11 +161,11 @@ export default function LoginPage() {
         )}
 
         <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-300">
-  Want to enroll in a course?{" "}
-  <Link href="/courses" className="text-teal font-semibold">
-    Browse Courses
-  </Link>
-</p>
+          Want to enroll in a course?{" "}
+          <Link href="/courses" className="text-teal font-semibold">
+            Browse Courses
+          </Link>
+        </p>
       </div>
     </main>
   );

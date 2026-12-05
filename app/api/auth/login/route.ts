@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { loginSchema } from "@/lib/validators";
-import { signToken, COOKIE_NAME } from "@/lib/auth";
+import { signToken, createSession, COOKIE_NAME } from "@/lib/auth";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
@@ -26,20 +26,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
-    // ✅ Generate a unique session token (using Date.now + random)
-    const sessionToken = `${Date.now()}-${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    // ✅ Create session using our helper
+    const sessionToken = await createSession(user.id);
 
-    // ✅ Create session in DB
-    await prisma.session.create({
-      data: {
-        userId: user.id,
-        token: sessionToken,
-        expiresAt,
-      },
-    });
-
-    // ✅ Sign JWT with sessionId
+    // ✅ Sign JWT
     const token = await signToken({
       id: user.id,
       role: user.role,
