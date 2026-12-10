@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum Medium {
+  SINHALA
+  TAMIL
+  ENGLISH
+}
+
+enum Category {
+  PRIMARY
+  SECONDARY
+  OL
+  AL
+  GOVERNMENT
+  LANGUAGES
+  SKILLS
+}
+
+enum EnrollmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+model User {
+  id             String    @id @default(cuid())
+  name           String
+  email          String    @unique
+  passwordHash   String
+  role           Role
+  nic            String?
+  dob            DateTime?
+  grade          String?
+  isVerified     Boolean   @default(false)
+  isActive       Boolean   @default(true)
+  qualifications String?
+  bio            String?
+  parentNic      String?
+  createdAt      DateTime  @default(now())
+
+  coursesTaught Course[]     @relation("TeacherCourses")
+  enrollments   Enrollment[]
+  payments      Payment[]
+  attendances   Attendance[]
+  marks         Mark[]
+  sessions      Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    Category
+  medium      Medium
+  monthlyFee  Float
+  teacherId   String
+  teacher     User     @relation("TeacherCourses", fields: [teacherId], references: [id])
+  createdAt   DateTime @default(now())
+
+  enrollments Enrollment[]
+  liveClasses LiveClass[]
+  exams       Exam[]
+  resources   Resource[]
+  attendances Attendance[]
+  payments    Payment[]
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  studentId String
+  courseId  String
+  status    EnrollmentStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+
+  student   User   @relation(fields: [studentId], references: [id])
+  course    Course @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId])
+}
+
+model Payment {
+  id         String    @id @default(cuid())
+  studentId  String
+  courseId   String
+  month      String
+  amount     Float
+  status     String    @default("PENDING")
+  orderId    String    @unique
+  verifiedBy String?
+  paidAt     DateTime?
+
+  student    User      @relation(fields: [studentId], references: [id])
+  course     Course    @relation(fields: [courseId], references: [id])
+}
+
+model LiveClass {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  scheduled DateTime
+  zoomLink  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id        String           @id @default(cuid())
+  studentId String
+  courseId  String
+  date      DateTime
+  status    AttendanceStatus
+  student   User             @relation(fields: [studentId], references: [id])
+  course    Course           @relation(fields: [courseId], references: [id])
+}
+
+model Exam {
+  id       String @id @default(cuid())
+  courseId String
+  title    String
+  maxMarks Float
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  marks    Mark[]
+}
+
+model Mark {
+  id        String @id @default(cuid())
+  examId    String
+  studentId String
+  score     Float
+  exam      Exam   @relation(fields: [examId], references: [id], onDelete: Cascade)
+  student   User   @relation(fields: [studentId], references: [id])
+}
+
+model Resource {
+  id       String @id @default(cuid())
+  courseId String
+  title    String
+  type     String
+  url      String
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
