@@ -1,9 +1,9 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BookOpen, Search, GraduationCap, ArrowRight, Award, X, CheckCircle2, Lock } from "lucide-react";
+import { BookOpen, Search, ArrowRight, Award, X, CheckCircle2, Lock } from "lucide-react";
 
 type PublicCourse = {
   id: string;
@@ -177,48 +177,6 @@ function CoursesCatalogContent() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)]">
-      <header className="border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--accent-secondary)]">
-              <GraduationCap className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-black tracking-tight">HomeTuition.lk</p>
-              <p className="text-[11px] font-bold text-[var(--text-muted)]">
-                Sri Lanka Tuition Catalog
-              </p>
-            </div>
-          </Link>
-
-          <div className="flex items-center gap-2.5 text-xs font-extrabold">
-            {sessionUser ? (
-              <Link
-                href={dashboardHref}
-                className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-[var(--accent-contrast)]"
-              >
-                Back to Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-main)] px-4 py-2 hover:border-[var(--accent-primary)]"
-                >
-                  Sign In
-                </Link>
-                <Link
-                  href="/register"
-                  className="rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-[var(--accent-contrast)]"
-                >
-                  Get Started
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
