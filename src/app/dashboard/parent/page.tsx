@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
@@ -25,11 +25,15 @@ type ChildCourse = {
 
 type ChildEnrollment = {
   id: string;
+  status?: string;
+  course: ChildCourse;
 };
 
 type ChildAttendance = {
   id: string;
   date: string;
+  status: string;
+  course?: { title: string } | null;
 };
 
 type ChildExam = {
@@ -37,14 +41,17 @@ type ChildExam = {
   title: string;
   score: number;
   total: number;
+  course?: { title: string } | null;
 };
 
 type ChildPayment = {
   id: string;
   month: string;
   amount: number;
+  status: string;
   orderId: string | null;
   paidAt?: string | null;
+  course?: { title: string } | null;
 };
 
 type LinkedChild = {
@@ -259,7 +266,7 @@ export default function ParentDashboard() {
             <div className="space-y-6">
               <div>
                 <p className="text-xs font-bold text-[var(--text-muted)]">
-                  Parent workspace Â· Following {activeChild.name}&apos;s {activeChild.grade || "learning"} journey
+                  Parent workspace Ã‚Â· Following {activeChild.name}&apos;s {activeChild.grade || "learning"} journey
                 </p>
                 <h1 className="text-2xl sm:text-4xl font-black tracking-tight mt-1">
                   A little insight. A lot of support.
@@ -689,7 +696,7 @@ export default function ParentDashboard() {
                     ) : (
                       attList.map((a) => (
                         <tr key={a.id}>
-                          <td className="py-3 px-4 font-bold">{a.course.title}</td>
+                          <td className="py-3 px-4 font-bold">{a.course?.title || "Course"}</td>
                           <td className="py-3 px-4">{new Date(a.date).toLocaleDateString()}</td>
                           <td className="py-3 px-4 font-extrabold text-[var(--accent-primary)]">
                             {a.status}
@@ -746,7 +753,7 @@ export default function ParentDashboard() {
                       examList.map((ex) => (
                         <tr key={ex.id}>
                           <td className="py-3 px-4 font-bold">{ex.title}</td>
-                          <td className="py-3 px-4">{ex.course.title}</td>
+                          <td className="py-3 px-4">{ex.course?.title || "Course"}</td>
                           <td className="py-3 px-4 font-black text-[var(--accent-primary)]">
                             {ex.score} / {ex.total}
                           </td>
@@ -863,7 +870,7 @@ export default function ParentDashboard() {
                               )}
                           >
                             <td className="py-3 px-4 font-bold">
-                              {p.course.title} Â· {p.month}
+                              {p.course?.title || "Course"} Ã‚Â· {p.month}
                             </td>
                             <td className="py-3 px-4 font-extrabold text-[var(--accent-primary)]">
                               LKR {p.amount.toLocaleString()}
@@ -893,7 +900,7 @@ export default function ParentDashboard() {
                       </div>
                       <div className="flex justify-between border-b border-[var(--border-subtle)] pb-2">
                         <span className="text-[var(--text-muted)]">Course</span>
-                        <span className="font-bold">{selectedReceipt.course.title}</span>
+                        <span className="font-bold">{selectedReceipt.course?.title || "Course"}</span>
                       </div>
                       <div className="flex justify-between border-b border-[var(--border-subtle)] pb-2">
                         <span className="text-[var(--text-muted)]">Month</span>
@@ -951,7 +958,7 @@ export default function ParentDashboard() {
                     ) : (
                       attList.map((a) => (
                         <tr key={a.id}>
-                          <td className="py-3 px-4 font-bold">{a.course.title}</td>
+                          <td className="py-3 px-4 font-bold">{a.course?.title || "Course"}</td>
                           <td className="py-3 px-4">{new Date(a.date).toLocaleDateString()}</td>
                           <td className="py-3 px-4 font-extrabold text-[var(--accent-primary)]">
                             {a.status}
